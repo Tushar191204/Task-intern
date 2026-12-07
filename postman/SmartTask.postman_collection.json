@@ -1,0 +1,11 @@
+{
+  "info": { "name": "SmartTask API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "Register", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/auth/register", "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\"\n}" } } },
+    { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/auth/login", "body": { "mode": "raw", "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"password123\"\n}" } } },
+    { "name": "Create Task", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/tasks", "body": { "mode": "raw", "raw": "{\n  \"title\": \"Launch website\",\n  \"description\": \"Prepare release checklist\",\n  \"priority\": \"High\",\n  \"status\": \"In Progress\",\n  \"due_date\": null,\n  \"storage_type\": \"Both\"\n}" } } },
+    { "name": "List Tasks", "request": { "method": "GET", "url": "{{baseUrl}}/api/tasks?page=1&page_size=50" } },
+    { "name": "Get Profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/profile" } }
+  ],
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8000" }]
+}

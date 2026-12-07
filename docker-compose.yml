@@ -1,0 +1,67 @@
+services:
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: smarttask
+      POSTGRES_USER: smarttask
+      POSTGRES_PASSWORD: smarttask
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smarttask -d smarttask"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    environment:
+      APP_NAME: SmartTask
+      ENVIRONMENT: development
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB_NAME: smarttask
+      POSTGRES_URI: postgresql+asyncpg://smarttask:smarttask@postgres:5432/smarttask
+      FRONTEND_ORIGIN: http://localhost:5173
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  postgres_data:
